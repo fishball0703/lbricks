@@ -39,3 +39,9 @@ node scripts/share/verify-pages.mjs
 应用入口在 [src/app](../src/app)，目录与拼搭交互在 [src/components](../src/components)，Three.js 渲染在 [src/engine](../src/engine)。LDraw 资源载入和装配数据处理在 [src/lib/ldraw](../src/lib/ldraw)，浏览器进度存储在 [src/lib/store.ts](../src/lib/store.ts)。
 
 发布产物保留应用许可、字体许可和模型、零件来源记录，包括 `ldraw/ATTRIBUTION.md`、`ldraw/dependencies.json` 和 `omr/import-report.json`。发布包包含预编译数据及其来源记录，原始 CAD 和离线装配计算工具保留在制作端。数据与许可范围见 [NOTICE](../NOTICE)。
+
+## Studio 文件和分享链接
+
+运行 `npm run check:studio` 测试导入、子模型、自动分步、分享链接和文件回读。加上 `-- --lite` 可仅用启动包测试。可选环境变量 `TREE_MPD` 指向 21318-1 的主模型 MPD 文件，用于检查 2,952 个零件和 1,397 个步骤。
+
+静态构建从当前模型包提取零件索引 `studio-parts.bin`。本地服务按需生成同一索引，部署时需携带 `scripts/share/studio-index.mjs`。启动包的零件范围较小，完整库能识别更多编号。静态部署不需要上传服务。分享使用 URL 片段或 gzip 压缩的 `.lbricks` 数据文件，接收端重新构建说明书。本地回环地址生成的分享链接指向公共 Pages 查看器。链接和文件均可还原源文本，不适合保密分发。

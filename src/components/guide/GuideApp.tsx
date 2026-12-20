@@ -20,6 +20,8 @@ import StageView, { type StageHandle } from "../StageView";
 import type { StageMode } from "@/engine/stage";
 import LanguageSelect from '../LanguageSelect';
 import { Wordmark } from "../Logo";
+import type { ImportedGuide } from '@/lib/studio/guide';
+import { Share } from '../studio/Transfer';
 import { BRAND } from "@/lib/brand";
 import { IArrowLeft, IGrid, IHelp, IPause, IPlay, IReplay, IRotate, ISound, ISoundOff } from "../art/Icons";
 import CoverPanel from "./CoverPanel";
@@ -79,7 +81,7 @@ export default function GuideApp({modelId}:{modelId:string}) {
     <img src={asset(`/thumbs/${ALL_MODEL_VARIANTS.find(m=>m.groupNumber===selected.groupNumber)?.id}.avif`)} alt="" width="280" height="202"/>}<h1>{loadError||t("正在准备积木模型…")}</h1>{loadError&&<Link className="btn primary" href={localizedHref("/", locale)}>{t("返回模型首页")}</Link>}</main>;
   return <GuideSession key={loaded.plan.spec.slug} plan={loaded.plan}/>;
 }
-function GuideSession({plan}:{plan:Plan}) {
+export function GuideSession({plan,imported}:{plan:Plan;imported?:ImportedGuide}) {
   const { t, locale } = useLanguage();
   const total=plan.steps.length,slug=plan.spec.slug!;
   const name = t(modelName(slug, plan.spec.name));
@@ -133,7 +135,7 @@ function GuideSession({plan}:{plan:Plan}) {
   useEffect(()=>{
     const onKey=(e:KeyboardEvent)=>{
       const t=e.target as HTMLElement;
-      if(help||overview||picker||e.metaKey||e.ctrlKey||e.altKey||e.repeat||t.tagName==='INPUT'||t.tagName==='TEXTAREA'||t.tagName==='SELECT'||t.isContentEditable)return;
+      if(document.querySelector('dialog[open]')||help||overview||picker||e.metaKey||e.ctrlKey||e.altKey||e.repeat||t.tagName==='INPUT'||t.tagName==='TEXTAREA'||t.tagName==='SELECT'||t.isContentEditable)return;
       if(phase!=='steps')return;
       if(e.key==='ArrowRight'||((e.key===' '||e.key==='Enter')&&t.tagName!=='BUTTON'&&t.tagName!=='A')){e.preventDefault();next();}
       else if(e.key==='ArrowLeft'){e.preventDefault();back();}
@@ -174,21 +176,21 @@ function GuideSession({plan}:{plan:Plan}) {
 
   const product = ALL_MODEL_VARIANTS.find(model => model.id === slug);
   const theme = PRODUCT_THEMES.find(item => item.id === product?.category);
-  const catalogHref = theme ? `/?category=${theme.id}#models` : '/#original';
+  const catalogHref = imported ? '/?studio=1' : theme ? `/?category=${theme.id}#models` : '/#original';
   const viewLabel = preview ? t("成品对照") : phase === 'cover' || phase === 'done' ? t("成品预览") : phase === 'parts' ? t("零件平铺") : t("{0}第 {1} 步 / 共 {2} 步", plan.steps[step].assembly?.depth ? t("子组件拼搭 · ") : "", step + 1, total);
 
   return <MotionConfig reducedMotion="user"><div className="guide catalog-guide" data-phase={phase}>
-    <a className="guide-skip" href="#guide-workspace">{t("跳到拼搭工作台")}</a>
+    <a className="guide-skip" href="#guide-workspace" onClick={e=>{e.preventDefault();document.getElementById("guide-workspace")?.focus();}}>{t("跳到拼搭工作台")}</a>
     <header className="topbar">
       <Link href={localizedHref("/", locale)} className="guide-brand" aria-label={t(BRAND.homeLabel)}><Wordmark/></Link>
       <Link href={localizedHref("/#models", locale)} className="guide-back"><IArrowLeft className="od-icon"/><span>{t("套装目录")}</span></Link>
       <div className="tb-actions">
         <LanguageSelect />
-        <button type="button" className="guide-action" onClick={()=>setPicker(true)}>{t("切换模型")}</button>
+        {imported?<Share guide={imported}/>:<button type="button" className="guide-action" onClick={()=>setPicker(true)}>{t("切换模型")}</button>}
         <button type="button" className="icon-btn" onClick={()=>setHelp(true)} aria-label={t("使用指南")}><IHelp className="od-icon"/></button>
       </div>
     </header>
-    <div className="guide-context"><nav className="guide-breadcrumb" aria-label={t("当前位置")}><Link href={localizedHref(catalogHref, locale)}>{theme ? t(theme.label) : t("原创模型")}</Link><span aria-hidden="true">/</span><strong>{name}</strong></nav><span className="guide-product-id">{plan.spec.provenance ? `LEGO ${slug.split('-')[0]}` : `${BRAND.latin} ORIGINAL`}<span>{t("拼搭指南")}</span></span></div>
+    <div className="guide-context"><nav className="guide-breadcrumb" aria-label={t("当前位置")}><Link href={localizedHref(catalogHref, locale)}>{imported ? "Studio" : theme ? t(theme.label) : t("原创模型")}</Link><span aria-hidden="true">/</span><strong>{name}</strong></nav><span className="guide-product-id">{imported ? "Studio" : plan.spec.provenance ? `LEGO ${slug.split('-')[0]}` : `${BRAND.latin} ORIGINAL`}<span>{t("拼搭指南")}</span></span></div>
     <div className="guide-progressbar"><Stepper previewOnly={previewOnly} phase={phase} step={step} total={total} reached={reached} onJump={p=>{if(p==='cover')setResume(loadProgress(slug));dispatch({type:'goto',phase:p});}}/><div className="guide-progress-actions">{!previewOnly&&<button type="button" className="guide-action" onClick={()=>setOverview(true)}><IGrid className="od-icon"/><span>{t("全部步骤")}</span></button>}<button type="button" className="icon-btn" onClick={()=>{setSound(!sound);setSoundState(!sound);}} aria-pressed={sound} aria-label={sound?t("关闭提示音"):t("开启提示音")}>{sound?<ISound className="od-icon"/>:<ISoundOff className="od-icon"/>}</button></div></div>
     <Suspense fallback={null}><ModelVariants modelId={slug} setNumber={plan.spec.provenance?.setNumber??slug.split("-")[0]}/></Suspense>
     <main className="guide-main" id="guide-workspace" tabIndex={-1}>
@@ -213,7 +215,7 @@ function GuideSession({plan}:{plan:Plan}) {
         <p className="viewer-hint">{phase==='parts'?t("图中显示本页 {0} 种零件。搜索或翻页可查看其余零件，实际数量见清单。", layoutRefs.length):phase==='steps'&&step===0&&!moved?t("拖动模型，换个角度看清零件的装入方向。"):t("拖动旋转 · 滚轮或双指缩放")}</p>
       </section>
       <aside className="panel" aria-label={t("拼装指导")}><AnimatePresence mode="wait" initial={false}><motion.div key={phase} className="panel-inner" initial={{opacity:0,y:12}} animate={{opacity:1,y:0}} exit={{opacity:0,y:-8}} transition={{duration:.24,ease:[.22,1,.36,1]}}>
-        {phase==='cover'&&<CoverPanel plan={plan} via="catalog" resume={resume} onStart={()=>{setMissing(new Set());dispatch({type:'restart'});}} onResume={()=>{if(resume)dispatch({type:'goto',phase:resume.phase==='steps'?'steps':'parts',step:resume.step});}} onReview={()=>setOverview(true)}/>}
+        {phase==='cover'&&<CoverPanel imported={imported} plan={plan} via="catalog" resume={resume} onStart={()=>{setMissing(new Set());dispatch({type:'restart'});}} onResume={()=>{if(resume)dispatch({type:'goto',phase:resume.phase==='steps'?'steps':'parts',step:resume.step});}} onReview={()=>setOverview(true)}/>}
         {phase==='parts'&&<PartsPanel plan={plan} onVisiblePartsChange={setLayoutRefs} missing={missing} onToggle={id=>setMissing(s=>{const n=new Set(s);if(n.has(id))n.delete(id);else n.add(id);return n;})} previewOnly={previewOnly} onNext={previewOnly?()=>dispatch({type:"goto",phase:"cover"}):next} onBack={back} onHover={setHl} onMissingHelp={()=>setHelp(true)}/>}
         {phase==='steps'&&<StepPanel plan={plan} index={step} dir={dir} onNext={next} onBack={back} onHover={setHl} onInspectStep={n=>dispatch({type:'goto',phase:'steps',step:n})}/>}
         {phase==='done'&&<DonePanel plan={plan} onReview={back} onRestart={()=>{setMissing(new Set());dispatch({type:'restart'});}}/>}

@@ -58,6 +58,14 @@ LBricks 默认使用英语。目录和拼搭工作台的页眉都可以切换 **
 
 </details>
 
+## 和 BrickLink Studio 一起用
+
+- **改造已有模型。** 打开[树屋](https://fishball0703.github.io/lbricks/?model=21318-1&lang=zh-CN)等套装，选好版本，点「下载 Studio 可编辑模型」。在 Studio 里用 **File → Open** 打开 LDraw 原文件。原创小屋采用近似配色和替代底板。
+- **导入自己的作品。** 在 Studio 选择 **File → Export As → LDraw**，把 `.ldr` 或 `.mpd` 拖进[导入模型](https://fishball0703.github.io/lbricks/?studio=1&lang=zh-CN)。文件在浏览器本地处理，上限 8 MB。部分未加密的 `.io` 也能直接打开。遇到缺件会列出编号，印刷和颜色可能有差异。
+- **分享说明书。** 点「分享说明书 → 复制链接」。链接太长时，发送 `.lbricks` 文件，对方在「导入模型」中打开即可。两种方式都包含模型文本、作者和注释，请确认有权分享。
+
+网站按 STEP 和 ROTSTEP 标记分步，单独展开子模型。没有分步时会按高度估算顺序，实物拼搭前请先核对。
+
 ## 在本地运行
 
 用 Node.js 22.22 或更新版本运行。仓库和 [轻量启动包](https://github.com/fishball0703/lbricks/releases/download/models-v1/LBricks-Start.zip) 都包含预构建版本，无需安装 npm 依赖。

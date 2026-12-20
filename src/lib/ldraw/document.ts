@@ -10,7 +10,7 @@ export function splitDocument(text:string,fallback='model.ldr') {
  finish();
  // A generated path can refer to local LDR donor geometry, outside the build-step tree.
  const marked=new Set<string>();
- const mark=(key:string)=>{if(marked.has(key))return;marked.add(key);const section=sections.get(key);if(!section)return;section.geometry=true;for(const line of section.text.split(/\r?\n/))if(/^\s*1\s/.test(line)){const ref=referenceName(line);if(sections.has(ref))mark(ref);}};
+ const mark=(key:string,depth=0)=>{if(marked.has(key))return;if(depth>64)throw Error('DAT depth');marked.add(key);const section=sections.get(key);if(!section)return;section.geometry=true;for(const line of section.text.split(/\r?\n/))if(/^\s*1\s/.test(line)){const ref=referenceName(line);if(sections.has(ref))mark(ref,depth+1);}};
  for(const [key,section] of sections)if(section.geometry)mark(key);
  return sections;
 }

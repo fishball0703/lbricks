@@ -328,3 +328,28 @@
   .brick-home .catalog-header > .language-select { grid-column: 2; }
   .brick-home .site-nav { grid-column: 1 / -1; grid-row: 3; justify-content: flex-start; }
 }
+
+.brick-home .studio-open { border: 1px solid var(--accent-edge); }
+.studio-site .studio-head, .studio-main > a, .studio-demo, .studio-links, .studio-copy { display:flex; align-items:center; gap:10px; }
+.studio-site .studio-head { justify-content:space-between; min-height:76px; }
+.site.brick-home.studio-site { background:var(--page); }
+.studio-main { width:min(680px,100%); margin:0 auto; padding:clamp(24px,6vw,72px) 22px; }
+.studio-main > a { width:fit-content; color:var(--ink-2); font-size:14px; }
+.studio-main h1 { font-size:clamp(30px,5vw,46px); margin:24px 0 12px; line-height:1.18; }
+.studio-main p { color:var(--ink-2); margin:8px 0; }
+.studio-main button { font:inherit; color:inherit; }
+.studio-main .studio-drop { display:grid; width:100%; justify-items:center; gap:12px; border-radius:16px; background:white; border:2px dashed var(--control); margin:26px 0 20px; padding:clamp(30px,6vw,55px) 10px; }
+.studio-drop strong { font-size:20px; }
+.studio-drop span { color:var(--ink-2); font-size:14px; }
+.studio-drop svg { color:var(--ink); background:var(--accent); padding:13px; width:58px; height:58px; border-radius:14px; }
+.studio-drop > * { pointer-events:none; }
+.studio-main .studio-drop:is(.over,:hover,:focus-visible) { background:var(--accent-soft); border-color:var(--accent-edge); }
+.studio-main .studio-demo { background:transparent; margin-top:24px; font-weight:600; border:0; padding:8px 0; text-decoration:underline; text-underline-offset:4px; }
+.studio-notice { padding:12px; border-radius:8px; background:var(--accent-soft); overflow-wrap:anywhere; }
+.studio-spin { animation:studio-turn 1.2s linear infinite; }
+@keyframes studio-turn { to { transform:rotate(360deg); } }
+@media (max-width:1180px) { .brick-home .site-nav .studio-how { display:none; } }
+@media (max-width:650px) {
+  .brick-home .site-nav { gap:4px; }
+  .brick-home .site-nav .nav-link { font-size:14px; padding-inline:6px; }
+}

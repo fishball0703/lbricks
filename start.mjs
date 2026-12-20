@@ -6,6 +6,9 @@ import { gunzipSync, gzipSync } from 'node:zlib';
 import { extname } from 'node:path';
 import { openPack } from './scripts/share/archive.mjs';
 
+import {studioIndex, encodeIndex} from './scripts/share/studio-index.mjs';
+let studioParts;
+const studioMeshes = new Map();
 const root = new URL('./release/', import.meta.url);
 const site = openPack(new URL('web.brk', root));
 const starter = openPack(new URL('starter.brk', root));
@@ -28,6 +31,12 @@ function serve(req, res) {
   const url = new URL(req.url, 'http://127.0.0.1');
   const path = url.pathname.endsWith('/') ? url.pathname + 'index.html' : url.pathname;
   if (!['HEAD','GET'].includes(req.method)) return res.writeHead(405).end();
+  if (path === '/studio-parts.bin') {
+    studioParts ??= encodeIndex(studioIndex(library ?? starter, studioMeshes));
+    res.writeHead(200,{'Content-Type':'application/octet-stream','Cache-Control':'no-cache'});
+    return res.end(studioParts);
+  }
+  if (studioMeshes.has(path)) return res.writeHead(200,{'Content-Type':'application/octet-stream'}).end(studioMeshes.get(path));
   const match = /^\/bundle\/([a-zA-Z0-9_-]+)\.bin$/.exec(path);
   const pack = match ? (library ?? starter) :
     [site,starter,library].find(p => p && Object.hasOwn(p.files,path));

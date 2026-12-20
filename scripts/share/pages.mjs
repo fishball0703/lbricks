@@ -6,6 +6,7 @@ import { gunzipSync } from 'node:zlib';
 import { openPack } from './archive.mjs';
 
 
+import {studioIndex, encodeIndex} from './studio-index.mjs';
 const site = openPack('release/pages-web.brk');
 const starter = openPack('release/starter.brk');
 const full = !process.argv.includes('--lite');
@@ -56,10 +57,28 @@ for (const [id,keys] of Object.entries(pack.models)) for (const key of keys) {
   if (!featured.has(id) && key.startsWith('/ldraw/geometry/')) uses.set(key,(uses.get(key)??0)+1);
 }
 const shared=new Set();
-const savings=[...uses].map(([key,n])=>[key,(n-1)*pack.files[key][1]-n*75]);
-for(const [key,saving] of savings.sort((a,b)=>b[1]-a[1])){
+const available = new Set();
+const inline = new Map();
+const index = studioIndex(pack, inline);
+const encoded=encodeIndex(index);
+emit('/studio-parts.bin',encoded);
+estimate+=encoded.length;
+for(const hash of new Set(Object.values(index.parts))) {
+  const key='/ldraw/geometry/'+hash+'.json.gz';
+  const bytes=inline.get(key) ?? pack.get(key);
+  emit(key, bytes);
+  available.add(key);
+  estimate+=bytes.length;
+}
+// Keep small parts in the bundles. Prefer savings per extra network request.
+const savings=[...uses].map(([key,n])=>{
+  const gain=(n-(available.has(key)?0:1))*pack.files[key][1]-n*75;
+  return [key,gain,gain/n];
+});
+for(const [key,saving] of savings.sort((a,b)=>b[2]-a[2])){
+
   if(estimate<=900000000 || saving<=0)break;
-  emit(key,pack.get(key));
+  if(!available.has(key))emit(key,pack.get(key));
   shared.add(key);
   estimate-=saving;
 }

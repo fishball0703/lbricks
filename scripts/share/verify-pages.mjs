@@ -18,6 +18,15 @@ assert.ok(readFileSync(root + '/ldraw/ATTRIBUTION.md', 'utf8') === expectedCredi
 const creditsPage = readFileSync(root + '/ldraw/ATTRIBUTION.html', 'utf8').replace(/<meta name="brickly-pack" content="[^"]+">/, '');
 assert.ok(creditsPage === expectedCredits.page, 'Model credit page is out of date');
 
+const studio=JSON.parse(gunzipSync(readFileSync(root+'/studio-parts.bin')));
+for(const hash of new Set(Object.values(studio.parts))) {
+  assert.match(hash,/^[a-f0-9]{64}$/);
+  const path='/ldraw/geometry/'+hash+'.json.gz';
+  const frame=readFileSync(root+path);
+  if(lib.files[path]) assert.ok(frame.equals(lib.get(path)));
+  else assert.ok(JSON.parse(gunzipSync(frame)).meshes.length);
+}
+
 const seen = new Set();
 let checked = 0;
 for (const [id,keys] of Object.entries(lib.models)) {
@@ -51,6 +60,9 @@ for (const [id,keys] of Object.entries(lib.models)) {
     }
     if (key === '/ldraw/compiled/' + id + '.json.gz') {
       const plan = JSON.parse(gunzipSync(frame));
+      assert.match(plan.spec.provenance.modelUrl,/^https:\/\/library\.ldraw\.org\/media\/omr_models\/.+\.(mpd|ldr)(\?|$)/i);
+      assert.equal(plan.spec.provenance.modelUrl,recordedCredits.get(id)?.modelUrl);
+      for(const part of plan.parts)assert.ok(studio.parts[part.ldraw.file]);
       assert.equal(recordedCredits.get(id)?.author, plan.spec.provenance.author, 'Incorrect model author: ' + id);
     }
     checked++;

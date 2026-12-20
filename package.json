@@ -10,7 +10,8 @@
     "preview": "node start.mjs",
     "pages": "node scripts/share/build.mjs --pages && node scripts/share/pages.mjs",
     "pages:lite": "node scripts/share/build.mjs --pages && node scripts/share/pages.mjs --lite",
-    "check:pages": "node scripts/share/verify-pages.mjs"
+    "check:pages": "node scripts/share/verify-pages.mjs",
+    "check:studio": "node --experimental-transform-types --no-warnings --import ./scripts/voice/register.mjs scripts/check-studio.mjs"
   },
   "dependencies": {
     "@vercel/analytics": "^1.6.1",

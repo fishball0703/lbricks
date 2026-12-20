@@ -249,3 +249,23 @@
 .catalog-guide .assembly-check li { display: grid; gap: 4px; padding: 12px 0; border-top: 1px solid var(--line); overflow-wrap: anywhere; }
 .catalog-guide .assembly-check li span, .catalog-guide .assembly-check small { color: var(--ink-2); }
 .catalog-guide .assembly-review-links { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+
+.catalog-guide .studio-download { margin-top:16px; font-size:14px; line-height:1.55; overflow-wrap:anywhere; color:var(--ink-2); }
+.catalog-guide .studio-download p { margin:6px 0; }
+.catalog-guide .studio-download .guide-review-button { margin:8px 0; text-decoration:none; background:var(--accent-soft); border-color:var(--accent-edge); font-weight:600; }
+.studio-download p a { text-decoration:underline; text-underline-offset:3px; color:var(--ink); }
+.studio-links { margin-top:14px; flex-wrap:wrap; }
+.studio-share { margin:auto; width:min(460px,92vw); max-height:90dvh; padding:24px; background:var(--paper); color:var(--ink); border:0; border-radius:16px; text-align:left; box-shadow:0 10px 45px #0002; }
+.studio-share::backdrop { background:#17212d70; }
+.studio-share h2 { font-size:22px; line-height:44px; }
+.studio-share .icon-btn { float:right; }
+.studio-share p { margin:14px 0; font-size:15px; }
+.studio-share input { min-width:0; width:100%; flex:1; height:44px; padding:8px; border:1px solid var(--line-2); border-radius:8px; font-size:16px; }
+.catalog-guide .studio-copy .guide-action { background:var(--accent); }
+.catalog-guide .studio-share [role=status] { color:#206843; font-size:14px; }
+.catalog-guide .studio-share .guide-review-button { margin:12px 0; }
+.catalog-guide .product-name { overflow-wrap:anywhere; }
+@media(max-width:540px) {
+  .catalog-guide .tb-actions:has(.studio-share) { flex-wrap:wrap; gap:4px; }
+  .catalog-guide .tb-actions:has(.studio-share) .guide-action { padding-inline:7px; gap:4px; }
+}

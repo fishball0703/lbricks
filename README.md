@@ -58,6 +58,14 @@ Open the model and select **Prepare parts and start**. The 3D view lays out the 
 
 </details>
 
+## Work with BrickLink Studio
+
+- **Edit an existing build.** Open [Tree House](https://fishball0703.github.io/lbricks/?model=21318-1&lang=en) or another set, choose a variant and select **Download for Studio**. Open the original LDraw file in Studio with **File → Open**. The cabin uses a simplified base and palette.
+- **Bring your own design.** In Studio, use **File → Export As → LDraw**. Drop the `.ldr` or `.mpd` into [Import model](https://fishball0703.github.io/lbricks/?studio=1&lang=en). Files up to 8 MB are processed locally. Some unencrypted `.io` files also work. Missing parts are listed, and prints and colors may differ.
+- **Share the guide.** Use **Share guide → Copy link**. For long links, send the `.lbricks` file and open it with **Import model**. Both formats include the model text, author and comments. Share only with permission.
+
+The viewer follows STEP and ROTSTEP boundaries and expands submodels. If steps are missing it estimates a bottom-up order. Check the sequence before a physical build.
+
 ## Run locally
 
 Use Node.js 22.22 or later. The repository and the [starter ZIP](https://github.com/fishball0703/lbricks/releases/download/models-v1/LBricks-Start.zip) include a prebuilt edition that runs without installing npm dependencies.

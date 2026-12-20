@@ -51,7 +51,12 @@ const plus=(a:Vec3,b:Vec3):Vec3=>[a[0]+b[0],a[1]+b[1],a[2]+b[2]];
 
 /** Depth first child steps, followed by an explicit join in the parent's source step. */
 export function importLDrawPlan(text:string,source:ModelSource,geometry:Map<string,GeometryData>):Plan {
-  const files=parseMpd(text);const first=files.keys().next().value!;
+  return assemblePlan(parseMpd(text),source,geometry,true);
+}
+
+// Private local files need no redistribution license. Catalog ingestion stays strict.
+export function assemblePlan(files:Map<string,ModelFile>,source:ModelSource,geometry:Map<string,GeometryData>,catalog:boolean):Plan {
+  const first=files.keys().next().value!;
   const parts=new Map<string,PartType>();const items:PartItem[]=[];const steps:Step[]=[];
   const addStep=(file:ModelFile,index:number,join=false)=>{
     const n=steps.length;
@@ -61,7 +66,7 @@ export function importLDrawPlan(text:string,source:ModelSource,geometry:Map<stri
   function build(name:string,parent:Matrix4,inherited:string,offset:Vec3,chain:string[]):PartItem[] {
     if(chain.includes(name)||chain.length>24)throw Error(`循环或过深子模型：${name}`);
     const file=files.get(name);if(!file)throw Error(`缺少子模型：${name}`);
-    if(!/CC (?:BY|AL)|CCAL|CC0/.test(file.license))throw Error(`缺少明确许可：${file.name}`);
+    if(catalog&&!/CC (?:BY|AL)|CCAL|CC0/.test(file.license))throw Error(`缺少明确许可：${file.name}`);
     const built:PartItem[]=[];
     // A one-reference wrapper is identity structure, not a new assembly action.
     if(file.groups.length===1&&file.groups[0].length===1&&files.has(file.groups[0][0].file)){
@@ -75,7 +80,7 @@ export function importLDrawPlan(text:string,source:ModelSource,geometry:Map<stri
       }
       const n=addStep(file,index,children.length>0);
       children.forEach((item,i)=>{const last=item.states.at(-1)!;item.states.push({...last,step:n,pos:plus(last.pos,[-65,0,0]),from:[65,0,0],delay:i*.025});built.push(item);});
-      for(const ref of group)if(!files.has(ref.file)) {
+      for(const [ordinal,ref] of group.entries())if(!files.has(ref.file)) {
         if(!geometry.has(`${ref.file}:${ref.color==="16"?inherited:ref.color}`))throw Error(`缺少模型或几何引用：${ref.file}`);
         const color=ref.color==="16"?inherited:ref.color;const id=`${source.id}:${ref.file}:${color}`;
         const data=geometry.get(`${ref.file}:${color}`);if(!data)throw Error(`缺少真实零件几何：${ref.file}:${color}`);
@@ -91,7 +96,7 @@ export function importLDrawPlan(text:string,source:ModelSource,geometry:Map<stri
         // Build the residual against the exact rotation representation used by Stage.
         const affine=new Matrix4().makeRotationFromEuler(rot).invert().multiply(linear).toArray();
         const p=plus(vec(position),offset);
-        const item:PartItem={key:`${source.id}-${items.length}`,kind:"part",ref:id,final:{pos:vec(position),rot:[rot.x,rot.y,rot.z]},scale:vec(scale),affine,states:[{step:n,scene:"main",pos:p,rot:[rot.x,rot.y,rot.z],from:[0,22,0],delay:group.indexOf(ref)*.07}],holes:[]};
+        const item:PartItem={key:`${source.id}-${items.length}`,kind:"part",ref:id,final:{pos:vec(position),rot:[rot.x,rot.y,rot.z]},scale:vec(scale),affine,states:[{step:n,scene:"main",pos:p,rot:[rot.x,rot.y,rot.z],from:[0,22,0],delay:ordinal*.07}],holes:[]};
         items.push(item);built.push(item);
       }
     });return built;

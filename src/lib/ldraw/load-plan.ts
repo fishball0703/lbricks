@@ -60,7 +60,7 @@ async function readGeometry(hash:string, frame?:Uint8Array<ArrayBuffer>) {
   return {bytes:frame.byteLength,data:{...data,color:colors[colors.length-1],
     meshes:data.meshes.map((mesh,i)=>({...mesh,color:colors[i]}))}};
 }
-async function geometry(hash:string,frame?:Uint8Array<ArrayBuffer>):Promise<GeometryData> {
+export async function geometry(hash:string,frame?:Uint8Array<ArrayBuffer>):Promise<GeometryData> {
   if(!/^[a-f0-9]{64}$/.test(hash))throw Error('非法几何资源标识。');
   const hit=geometryCache.get(hash);
   if(hit){geometryCache.delete(hash);geometryCache.set(hash,hit);return hit.data;}

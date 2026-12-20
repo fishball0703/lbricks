@@ -15,6 +15,8 @@ const GuideApp = dynamic(() => import('../guide/GuideApp'), {
   loading: GuideLoading,
 });
 
+const Studio = dynamic(()=>import('../studio/Studio'),{loading:GuideLoading});
+
 export default function Entry() {
   const params=useSearchParams();
   const model=params.get('model');
@@ -22,6 +24,7 @@ export default function Entry() {
     quickView()?.open(model);
     return ()=>{ if(model) quickView()?.close(model); };
   },[model]);
+  if(!model && params.get('studio')==='1') return <Studio/>;
   return model ? <GuideApp key={model} modelId={model}/> :
     <Home query={params.get('q')??''} category={params.get('category')??'all'} year={params.get('year')??'all'} pieces={params.get('pieces')??'all'} sort={params.get('sort')??'year-desc'}/>;
 }
